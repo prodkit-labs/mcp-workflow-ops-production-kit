@@ -21,7 +21,8 @@ def runner(limit: int = 5) -> WorkflowRunner:
 
 
 def test_replays_workflow_successfully() -> None:
-    result = runner().replay_workflow(
+    workflow_runner = runner()
+    result = workflow_runner.replay_workflow(
         "research_brief",
         token(frozenset({"docs:search", "summary:write"})),
     )
@@ -30,6 +31,11 @@ def test_replays_workflow_successfully() -> None:
     assert result["queue_state"] == "succeeded"
     assert result["spent_units"] == 3
     assert len(result["trace"]) == 2
+    assert workflow_runner.queue_status(result["run_id"])["queue_state"] == "succeeded"
+
+
+def test_queue_status_denies_unknown_run() -> None:
+    assert runner().queue_status("missing") == {"ok": False, "error": "run_not_found"}
 
 
 def test_denies_missing_scope_and_creates_incident_fixture() -> None:

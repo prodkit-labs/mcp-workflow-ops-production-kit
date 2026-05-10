@@ -61,6 +61,10 @@ def create_app() -> Any:
     ) -> dict[str, Any]:
         return runner.replay_workflow(workflow_id, token_value)
 
+    @app.get("/runs/{run_id}")
+    def queue_status(run_id: str) -> dict[str, object]:
+        return runner.queue_status(run_id)
+
     @app.get("/incidents")
     def incidents() -> dict[str, object]:
         return runner.incident_fixture()

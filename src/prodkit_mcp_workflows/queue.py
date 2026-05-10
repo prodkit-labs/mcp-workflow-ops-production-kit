@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from itertools import count
 
 
+class QueueError(Exception):
+    """Raised when a workflow run cannot be found."""
+
+
 @dataclass
 class QueueItem:
     run_id: str
@@ -29,4 +33,7 @@ class InMemoryWorkflowQueue:
         return item
 
     def get(self, run_id: str) -> QueueItem:
-        return self._items[run_id]
+        try:
+            return self._items[run_id]
+        except KeyError as exc:
+            raise QueueError("run_not_found") from exc

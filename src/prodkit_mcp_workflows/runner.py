@@ -4,7 +4,7 @@ from typing import Any
 
 from .auth import AuthError, authenticate_local_token
 from .budget import BudgetError, InMemoryBudgetStore
-from .queue import InMemoryWorkflowQueue
+from .queue import InMemoryWorkflowQueue, QueueError
 from .registry import WorkflowError, WorkflowStep, get_workflow, list_workflows
 from .settings import Settings, get_settings
 from .trace import TraceRecorder
@@ -26,6 +26,19 @@ class WorkflowRunner:
 
     def list_workflows(self) -> list[dict[str, object]]:
         return list_workflows()
+
+    def queue_status(self, run_id: str) -> dict[str, object]:
+        try:
+            item = self.queue.get(run_id)
+        except QueueError as exc:
+            return {"ok": False, "error": str(exc)}
+        return {
+            "ok": True,
+            "run_id": item.run_id,
+            "workflow_id": item.workflow_id,
+            "subject_id": item.subject_id,
+            "queue_state": item.state,
+        }
 
     def replay_workflow(self, workflow_id: str, token: str | None) -> dict[str, Any]:
         try:

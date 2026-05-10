@@ -62,6 +62,12 @@ curl -s http://127.0.0.1:8000/workflows/research_brief/replay \
   -H "authorization: Bearer $ACCESS_TOKEN"
 ```
 
+Inspect a run:
+
+```bash
+curl -s http://127.0.0.1:8000/runs/run_1
+```
+
 Generate trace fixtures:
 
 ```bash

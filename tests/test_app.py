@@ -19,4 +19,6 @@ def test_fastapi_workflow_replay_path() -> None:
     )
 
     assert response.status_code == 200
-    assert response.json()["queue_state"] == "succeeded"
+    body = response.json()
+    assert body["queue_state"] == "succeeded"
+    assert client.get(f"/runs/{body['run_id']}").json()["queue_state"] == "succeeded"
